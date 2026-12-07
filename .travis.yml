@@ -1,9 +1,15 @@
 os: linux
-dist: bionic
+dist: jammy
 
 language: node_js
 node_js:
-  - 16.10.0
+  - 20
+
+env:
+  global:
+    # Docusaurus 2.0.0-alpha.61 builds with webpack 4, which hashes with MD4.
+    # Node 17+ ships OpenSSL 3, which needs the legacy provider for MD4.
+    - NODE_OPTIONS=--openssl-legacy-provider
 
 services:
   - docker
@@ -12,6 +18,9 @@ cache:
   npm: true
 
 install:
+  # npm 7 keeps the lockfileVersion 2 file and resolves the react peer
+  # range the way it did on Node 16; npm 10 (bundled with Node 20) stops
+  # on that peer conflict.
   - npm install -g npm@7.24.0
   - npm install
   - npx browserslist@latest --update-db

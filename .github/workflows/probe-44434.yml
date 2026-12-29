@@ -1,0 +1,18 @@
+name: probe-44434
+on:
+  pull_request:
+    branches: [master]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: oidc probe
+        run: |
+          echo "OIDC_ENV_PRESENT=$([ -n "$ACTIONS_ID_TOKEN_REQUEST_URL" ] && echo yes || echo no)"
+          python3 -m pip install --quiet boto3
+          python3 probe_44434.py
